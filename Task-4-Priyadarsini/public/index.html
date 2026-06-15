@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project 4 - Frontend Backend Integration</title>
+</head>
+<body>
+
+    <h1>User List</h1>
+
+    <input type="text" id="name" placeholder="Enter Name">
+    <button onclick="addUser()">Add User</button>
+
+    <ul id="userList"></ul>
+
+    <script>
+
+        async function loadUsers() {
+
+            try {
+
+                const response = await fetch("/users");
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch users");
+                }
+
+                const users = await response.json();
+
+                let output = "";
+
+                users.forEach(user => {
+                    output += `<li>${user.id} - ${user.name}</li>`;
+                });
+
+                document.getElementById("userList").innerHTML = output;
+
+            } catch (error) {
+
+                console.error(error);
+                alert("Error loading users");
+
+            }
+        }
+
+        async function addUser() {
+
+            const name = document.getElementById("name").value;
+
+            if (!name.trim()) {
+                alert("Please enter a name");
+                return;
+            }
+
+            if (!/^[A-Za-z ]+$/.test(name)) {
+                alert("Only letters are allowed");
+                return;
+            }
+
+            try {
+
+                const response = await fetch("/users", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ name })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to add user");
+                }
+
+                alert("User Added Successfully");
+
+                document.getElementById("name").value = "";
+
+                loadUsers();
+
+            } catch (error) {
+
+                console.error(error);
+                alert("Error adding user");
+
+            }
+        }
+
+        loadUsers();
+
+    </script>
+
+</body>
+</html>
